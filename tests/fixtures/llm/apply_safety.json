@@ -1,0 +1,21 @@
+{
+  "add": [
+    {
+      "id": "safe_unplug",
+      "type": "SafetyLockout",
+      "canonical_prompt": "Stop. Unplug mains power first before touching the rear panel.",
+      "i18n": {
+        "en": "Stop. Unplug mains power first before touching the rear panel."
+      },
+      "next": "chk_filter",
+      "status": "verified"
+    }
+  ],
+  "set": [
+    {
+      "node_id": "sym_low_purity",
+      "field": "next",
+      "value": "safe_unplug"
+    }
+  ]
+}

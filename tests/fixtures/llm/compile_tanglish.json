@@ -1,0 +1,73 @@
+{
+  "id": "ft_oc10lpm_low_purity_draft",
+  "device_id": "OC-10LPM",
+  "device_name": "10 LPM Oxygen Concentrator",
+  "symptom_ids": ["sym_low_purity"],
+  "synonyms": [
+    "red low purity light",
+    "red light",
+    "eriyudhu",
+    "10 LPM concentrator",
+    "low purity"
+  ],
+  "root": "sym_low_purity",
+  "status": "draft",
+  "updated_at": "2026-11-27T00:00:00.000Z",
+  "nodes": [
+    {
+      "id": "sym_low_purity",
+      "type": "Symptom",
+      "canonical_prompt": "Red low purity light blinks after 15 minutes on 10 LPM concentrator",
+      "i18n": {
+        "en": "Red low purity light blinks after 15 minutes on 10 LPM concentrator"
+      },
+      "next": "chk_filter",
+      "status": "draft"
+    },
+    {
+      "id": "chk_filter",
+      "type": "Check",
+      "canonical_prompt": "Is the rear foam filter dirty or clogged?",
+      "i18n": {
+        "en": "Is the rear foam filter dirty or clogged?"
+      },
+      "yes_next": "act_clean_filter",
+      "no_next": "chk_psi",
+      "status": "draft"
+    },
+    {
+      "id": "act_clean_filter",
+      "type": "Action",
+      "canonical_prompt": "Clean and refit the rear foam filter, then recheck after 15 minutes.",
+      "i18n": {
+        "en": "Clean and refit the rear foam filter, then recheck after 15 minutes."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "chk_psi",
+      "type": "Check",
+      "canonical_prompt": "Is the regulator gauge reading below 20 PSI?",
+      "i18n": {
+        "en": "Is the regulator gauge reading below 20 PSI?"
+      },
+      "threshold": {
+        "value": 20,
+        "unit": "PSI",
+        "op": "<"
+      },
+      "yes_next": "esc_cupseal",
+      "status": "draft"
+    },
+    {
+      "id": "esc_cupseal",
+      "type": "Escalate",
+      "canonical_prompt": "Compressor cup seal is worn. Escalate to BME.",
+      "i18n": {
+        "en": "Compressor cup seal is worn. Escalate to BME."
+      },
+      "suspected_part": "Compressor cup seal",
+      "status": "draft"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "add": [
+    {
+      "id": "esc_sievebed",
+      "type": "Escalate",
+      "canonical_prompt": "Pressure is above 20 PSI: escalate to BME for sieve-bed replacement.",
+      "i18n": {
+        "en": "Pressure is above 20 PSI: escalate to BME for sieve-bed replacement."
+      },
+      "suspected_part": "sieve bed",
+      "status": "verified"
+    }
+  ],
+  "set": [
+    {
+      "node_id": "chk_psi",
+      "field": "no_next",
+      "value": "esc_sievebed"
+    }
+  ]
+}
