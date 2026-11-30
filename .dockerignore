@@ -1,0 +1,8 @@
+node_modules
+dist
+android
+.git
+.env
+test-results
+playwright-report
+tsconfig.tsbuildinfo
