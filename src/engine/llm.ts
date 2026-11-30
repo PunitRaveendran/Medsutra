@@ -16,36 +16,58 @@ function stripMarkdownFences(raw: string): string {
   return match ? match[1].trim() : trimmed;
 }
 
+function parseRetryAfterMs(body: string): number {
+  const match = body.match(/try again in\s+([\d.]+)s/i);
+  if (match) {
+    const secs = parseFloat(match[1]);
+    if (Number.isFinite(secs) && secs > 0) {
+      return Math.min(Math.max(Math.ceil(secs * 1000) + 400, 1500), 12000);
+    }
+  }
+  return 4500;
+}
+
 async function fetchLLMContent(system: string, user: string): Promise<string> {
-  let resp: Response;
-  try {
-    resp = await fetch(getApiUrl('/api/llm'), {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-App-Key': APP_SECRET_KEY,
-      },
-      body: JSON.stringify({ system, user, json: true }),
-    });
-  } catch (err) {
-    throw new LLMUnavailableError(
-      err instanceof Error ? err.message : 'Network error calling /api/llm'
-    );
+  for (let rateAttempt = 0; rateAttempt < 3; rateAttempt += 1) {
+    let resp: Response;
+    try {
+      resp = await fetch(getApiUrl('/api/llm'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-App-Key': APP_SECRET_KEY,
+        },
+        body: JSON.stringify({ system, user, json: true }),
+      });
+    } catch (err) {
+      throw new LLMUnavailableError(
+        err instanceof Error ? err.message : 'Network error calling /api/llm'
+      );
+    }
+
+    if (resp.status === 429 && rateAttempt < 2) {
+      const body = await resp.text().catch(() => '');
+      const waitMs = parseRetryAfterMs(body);
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
+      continue;
+    }
+
+    if (!resp.ok) {
+      const body = await resp.text().catch(() => '');
+      throw new LLMUnavailableError(
+        `LLM endpoint failed (${resp.status}): ${body}`,
+        resp.status
+      );
+    }
+
+    const data = (await resp.json()) as { content?: string };
+    if (typeof data.content !== 'string') {
+      throw new LLMUnavailableError('Malformed /api/llm response: missing content');
+    }
+    return data.content;
   }
 
-  if (!resp.ok) {
-    const body = await resp.text().catch(() => '');
-    throw new LLMUnavailableError(
-      `LLM endpoint failed (${resp.status}): ${body}`,
-      resp.status
-    );
-  }
-
-  const data = (await resp.json()) as { content?: string };
-  if (typeof data.content !== 'string') {
-    throw new LLMUnavailableError('Malformed /api/llm response: missing content');
-  }
-  return data.content;
+  throw new LLMUnavailableError('LLM endpoint rate limited (429) after retries', 429);
 }
 
 export async function callLLM<T>(

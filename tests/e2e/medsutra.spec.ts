@@ -244,7 +244,6 @@ test.describe('Checkpoint 1 — PHC Field Mode E2E', () => {
     await mockLlmRoutes(page);
     await page.goto('/');
 
-    await page.getByRole('button', { name: 'Type / Wispr Flow' }).click();
     await page.locator('#wispr-flow-input').fill('ventilator alarm beeping');
     await page.getByRole('button', { name: 'Send' }).click();
 
@@ -263,6 +262,8 @@ test.describe('Checkpoint 1 — PHC Field Mode E2E', () => {
     });
     await page.goto('/');
 
+    await page.getByRole('button', { name: 'Use Mic' }).click();
+    await page.getByRole('button', { name: 'Groq Whisper Mic' }).click();
     const mic = page.getByRole('button', { name: 'Describe the alarm' });
     await mic.dispatchEvent('pointerdown');
     await page.waitForTimeout(420);
@@ -283,6 +284,8 @@ test.describe('Checkpoint 1 — PHC Field Mode E2E', () => {
     });
     await page.goto('/');
 
+    await page.getByRole('button', { name: 'Use Mic' }).click();
+    await page.getByRole('button', { name: 'Groq Whisper Mic' }).click();
     const mic = page.getByRole('button', { name: 'Describe the alarm' });
     await mic.dispatchEvent('pointerdown');
     await page.waitForTimeout(420);
@@ -356,7 +359,6 @@ test.describe('Checkpoint 2 — Capture -> Field loop E2E', () => {
     await expect(ghosts.nth(0)).toHaveAttribute('data-gap-kind', 'MISSING_SAFETY_LOCKOUT');
 
     // 2) Answer safety gap
-    await page.getByRole('button', { name: 'Type / Wispr Flow' }).click();
     await page.locator('#wispr-flow-input').fill('Yes, unplug mains first');
     await page.getByRole('button', { name: 'Send' }).click();
 
@@ -371,7 +373,6 @@ test.describe('Checkpoint 2 — Capture -> Field loop E2E', () => {
     );
 
     // 3) Answer PSI NO gap
-    await page.getByRole('button', { name: 'Type / Wispr Flow' }).click();
     await page
       .locator('#wispr-flow-input')
       .fill('Above 20 PSI, escalate to BME for sieve-bed replacement');

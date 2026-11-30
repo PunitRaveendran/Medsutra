@@ -31,9 +31,9 @@ export function PushToTalk({
   const [holding, setHolding] = useState(false);
   const [tapSticky, setTapSticky] = useState(false);
   const [interim, setInterim] = useState('');
-  const [micEngine, setMicEngine] = useState<'browser' | 'whisper'>('browser');
+  const [micEngine, setMicEngine] = useState<'browser' | 'whisper'>('whisper');
   const [engineNotice, setEngineNotice] = useState<string | null>(null);
-  const [typeMode, setTypeMode] = useState(false);
+  const [typeMode, setTypeMode] = useState(true);
   const [typedText, setTypedText] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const listeningRef = useRef(false);
@@ -42,7 +42,7 @@ export function PushToTalk({
 
   useEffect(() => {
     if (typeMode) {
-      textareaRef.current?.focus();
+      textareaRef.current?.focus({ preventScroll: true });
     }
   }, [typeMode]);
 
@@ -341,7 +341,7 @@ export function PushToTalk({
               <span>{t('TYPE_WISPR', lang)}</span>
             </label>
             <span className="px-3 py-0.5 rounded-full bg-teal-600 text-white text-[16px] font-bold">
-              Wispr Flow Ready
+              Wispr Flow Primary
             </span>
           </div>
           <textarea
@@ -403,7 +403,7 @@ export function PushToTalk({
         <button
           type="button"
           onClick={() => setTypeMode((m) => !m)}
-          aria-label={typeMode ? 'Use Push-to-Talk Mic' : 'Type / Wispr Flow'}
+          aria-label={typeMode ? 'Use Mic' : 'Type / Wispr Flow'}
           className="min-h-[56px] px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-[16px] font-bold text-slate-800 shadow-sm transition-colors inline-flex items-center gap-2"
         >
           <svg
@@ -420,7 +420,9 @@ export function PushToTalk({
               d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12"
             />
           </svg>
-          <span>{typeMode ? t('USE_MIC', lang) : t('TYPE_WISPR', lang)}</span>
+          <span>
+            {typeMode ? `${t('USE_MIC', lang)} (Whisper / Browser)` : t('TYPE_WISPR', lang)}
+          </span>
         </button>
       </div>
     </div>
